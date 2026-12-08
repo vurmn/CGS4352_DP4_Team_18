@@ -1112,7 +1112,9 @@
         h('p.lead.rl-detail-lead', cat.about),
         c.card(h('div.rl-master',
           h('div.rl-master-text', h('p.card-title', on ? 'Rule is on' : 'Rule is off'),
-            h('p.card-text', on ? summary(key, v) : 'NeedCheck asks you each time')),
+            h('p.card-text', on
+              ? (key === 'location' ? "Turning off won't give apps your location. NeedCheck will ask each time an app wants it" : summary(key, v))
+              : 'NeedCheck asks you each time')),
           master), { tone: on ? 'green' : 'white', className: 'rl-master-card' }),
         single ? null : c.section('Settings', [
           c.card(settingRows(cat, r, paused), { className: 'rt-card' }),
