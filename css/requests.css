@@ -12,6 +12,8 @@
 .dr-card { padding: 2px 18px; }
 .dr-pick { min-height: 3.75rem; cursor: pointer; }
 .dr-pick .row-left { color: var(--ink-2); }
+.card.dr-danger { margin-top: 12px; padding: 2px 18px; background: var(--red); border-color: var(--red); }
+.dr-danger .row-title, .dr-danger .row-left { color: #fff; }
 .dr-hint { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 0.8125rem; line-height: 1.4; color: var(--amber); }
 .dr-hint .icon { flex: none; margin-top: 1px; }
 
