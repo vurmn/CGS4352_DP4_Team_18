@@ -23,7 +23,7 @@
     const name = u && u.name ? String(u.name).trim() : '';
     return name ? name.split(/\s+/)[0] : 'there';
   }
-
+ /*
   // The base numbers live in the requests slice, everything that happened since comes from the hooks
   function stats() {
     let base = null;
@@ -41,7 +41,7 @@
       out.waiting += num(x.waiting);
     });
     return out;
-  }
+  }*/
 
   function cards() {
     return NC.hooks.collect('home-cards')
@@ -57,7 +57,7 @@
     if (document.documentElement.classList.contains('reduce-motion')) return true;
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
-
+  /*
   // "waiting for you" just takes them down to the list, and the label gets focus for keyboard folks
   function toPriority(screen) {
     const body = screen.querySelector('.screen-body');
@@ -72,17 +72,17 @@
     target.classList.remove('is-flash');
     void target.offsetWidth;
     target.classList.add('is-flash');
-  }
+  }*/
 
   function openRequests() {
     if (NC.router.has('/requests')) NC.router.go('/requests');
   }
 
-  function statButton(n, label, aria, onClick) {
+ /* function statButton(n, label, aria, onClick) {
     return h('button.home-stat', { type: 'button', 'aria-label': aria, onClick: onClick },
       h('span.home-stat-num', String(n)),
       h('span.home-stat-label', label));
-  }
+  }*/
 
   function avatar(u) {
     const letter = firstName(u) === 'there' ? '?' : firstName(u)[0].toUpperCase();
@@ -92,7 +92,6 @@
 
   function renderHome() {
     const u = user();
-    const s = stats();
     const list = cards();
     let screen = null;
     const hasInbox = NC.router.has('/requests');
@@ -102,14 +101,6 @@
         h('span.home-greet', NC.dom.greeting() + ','),
         h('span.home-name', firstName(u))),
       avatar(u));
-
-    const week = c.card([
-      h('p.label.home-week', 'This week'),
-      h('div.home-stats',
-        statButton(s.checked, 'asks checked', NC.dom.plural(s.checked, 'ask') + ' checked this week. See all requests', openRequests),
-        statButton(s.declined, 'kept to what\'s needed', NC.dom.plural(s.declined, 'ask') + ' kept to what\'s needed this week. See all requests', openRequests),
-        statButton(s.waiting, 'waiting for you', s.waiting + ' waiting for you. Jump to the list', () => toPriority(screen))),
-    ], { tone: 'dark', className: 'home-card-week' });
 
     const seeAll = hasInbox
       ? h('button.link.home-see-all', { type: 'button', onClick: openRequests }, 'See all requests')
@@ -128,7 +119,6 @@
       className: 'home',
       body: [
         head,
-        week,
         c.section('Priority', body, { action: list.length ? seeAll : null, className: 'home-priority' }),
       ],
     });

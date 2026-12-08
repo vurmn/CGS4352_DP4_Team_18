@@ -678,9 +678,13 @@
       className: 'rc-item',
     });
   }
-
-  function practicesCard(p) {
-    const pr = p || {};
+  //fix #1 
+  function practicesCard(r) {
+    //Is anything that can be taken back still being shared?
+    //.some() returns true if at least one item matches the test
+    const stillShared = r.items.some((i) => i.takeBack && i.status === 'shared');
+    //If everything was taken back and we have "after" text, show it. Otherwise show the original
+    const pr = (!stillShared && r.practicesAfter) || r.practices || {};
     const kv = (k, v) => [h('dt', k), h('dd', v || 'Not listed')];
     return c.card([
       h('h3.label.rc-card-label', 'What they do with it'),
@@ -910,7 +914,7 @@
             h('h3.label.rc-card-label', 'They don\'t have:'),
             c.list(gone.map(itemRow), { className: 'rc-items' }),
           ], { className: 'rc-card' }) : null,
-          practicesCard(r.practices),
+          practicesCard(r),
           actions.length ? h('div.rc-actions', actions) : null),
         historySection(r),
       ],

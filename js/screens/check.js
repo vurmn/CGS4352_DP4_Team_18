@@ -571,7 +571,6 @@
       }),
       // Choose swaps into the same spot like Allow does, so closing the sheet later (even after an Undo) always lands where they opened it
       c.button('Choose for myself', { variant: 'secondary', onClick: () => NC.router.go('/check/' + r.id + '/choose', { replace: true, transition: 'none' }) }),
-      c.button('Decide later', { variant: 'ghost', className: 'check-later', onClick: leave }),
     ];
     el = stage(r, 'review', { content: content, footer: footer, onEscape: leave, onSwipe: leave });
     return el;

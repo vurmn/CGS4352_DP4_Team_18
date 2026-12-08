@@ -231,8 +231,8 @@
 .check-sheet.is-more .check-more { opacity: 1; visibility: visible; }
 .check-more:active { background: var(--card); }
 /* These two look small, but the ::after stretches the tap area to 44px (the inset counts from inside the border) */
-.check-foot .check-later, .check-foot .done-undo { min-height: 2.5rem; margin-top: -4px; }
-.check-foot .check-later::after, .check-foot .done-undo::after { content: ''; position: absolute; inset: -4px 0; }
+.check-foot .done-undo { min-height: 2.5rem; margin-top: -4px; }
+.check-foot .done-undo::after { content: ''; position: absolute; inset: -4px 0; }
 
 .check-sheet.is-rising { animation: check-rise 380ms var(--ease-ios) both; }
 .check-sheet.is-morphing { transition: transform 300ms var(--ease-ios); }

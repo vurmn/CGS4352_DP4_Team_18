@@ -115,40 +115,7 @@
         },
       ],
     },
-    // Nothing here is needed, so "Allow only what's needed" shares nothing at all
-    {
-      id: 'accuweather',
-      appId: 'accuweather',
-      kind: 'permissions',
-      receivedDaysAgo: 2,
-      isNew: false,
-      context: 'Opened for the first time',
-      note: 'Both of these are up to you. The forecast works without them.',
-      asks: [
-        {
-          type: 'location',
-          verdict: 'optional',
-          reason: 'Precise location for your street. Your city is enough',
-          why: {
-            want: 'Your exact location, all the time, even when the app is closed.',
-            because: 'To show the forecast for your exact street and keep it updated as you move around.',
-            ifNo: 'Type in your city or zip code instead. The forecast is the same for your whole area.',
-            similar: { yes: 4, total: 10, text: '6 of 10 weather apps work fine with just your city.' },
-          },
-        },
-        {
-          type: 'notifications',
-          verdict: 'optional',
-          reason: 'Severe weather alerts',
-          why: {
-            want: 'Permission to send alerts to your lock screen.',
-            because: 'To warn you about storms, flooding or extreme heat where you are.',
-            ifNo: "You won't get storm alerts from this app. Your phone's emergency alerts still come through.",
-            similar: { yes: 8, total: 10, text: '8 of 10 weather apps offer alerts like these.' },
-          },
-        },
-      ],
-    },
+    
     // A second game, so "Always do this for games" has somewhere to show up next time
     {
       id: 'candy-crush',
@@ -196,7 +163,7 @@
     },
   ];
 
-  // Older answers for the inbox. They're over a week old, so the This week numbers on Home start at 8 and 4
+  // Older answers for the inbox see all requests 
   const ANSWERED = [
     {
       id: 'spotify',
@@ -408,7 +375,6 @@
     });
     return {
       items: waiting.concat(answered),
-      stats: { checkedBase: 8, declinedBase: 4 },
       lastUndo: null,
     };
   }

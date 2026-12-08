@@ -23,6 +23,8 @@
       openedDaysAgo: 31,
       takeBackNote: 'Your account and past orders keep working.',
       practices: { keptFor: 'Until you ask them to delete it', sharedWith: '6 advertising partners', usedFor: 'Ads and marketing emails' },
+      //What the receipt says once every take-back item is turned off heuristic eval fix
+      practicesAfter: { keptFor: 'Until you ask them to delete it', sharedWith: 'No advertising partners', usedFor: 'Your orders and sign-in' },
       items: [
         { type: 'email', verdict: 'needed', note: 'Order receipts and sign-in links' },
         {
@@ -145,6 +147,8 @@
       openedDaysAgo: 3,
       takeBackNote: 'Your newsletter keeps coming.',
       practices: { keptFor: 'Until you unsubscribe', sharedWith: '3 advertising partners', usedFor: 'Newsletters and ads' },
+      //What the receipt says after you unsubscribe from promos 
+      practicesAfter: { keptFor: 'Until you unsubscribe', sharedWith: 'No advertising partners', usedFor: 'Your newsletter' },
       items: [
         { type: 'email', verdict: 'needed', note: 'Sends the newsletter you signed up for' },
         {
@@ -333,6 +337,8 @@
         return item;
       }),
       practices: Object.assign({}, s.practices),
+      //Keep the "after" text too, so practicesCard can switch to it null if this app has none
+      practicesAfter: s.practicesAfter ? Object.assign({}, s.practicesAfter) : null,
       deletion: null,
       history: s.history.map((x) => ({ id: historyId(), at: daysAgoIso(x.daysAgo), text: x.text, kind: x.kind || 'joined' })),
     };
