@@ -163,7 +163,7 @@
     },
   ];
 
-  // Older answers for the inbox. They're over a week old, so the This week numbers on Home start at 8 and 4
+  // Older answers for the inbox see all requests 
   const ANSWERED = [
     {
       id: 'spotify',
@@ -375,7 +375,6 @@
     });
     return {
       items: waiting.concat(answered),
-      stats: { checkedBase: 8, declinedBase: 4 },
       lastUndo: null,
     };
   }
