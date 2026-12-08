@@ -104,6 +104,7 @@
 .rc-head-text { flex: 1; min-width: 0; }
 .rc-name { font-size: 1.6875rem; line-height: 1.15; }
 .rc-head-meta { margin-top: 3px; font-size: 0.8125rem; line-height: 1.35; color: var(--muted); }
+.rc-head-history { flex: none; padding: 0 14px; }
 
 .rc-cards { display: flex; flex-direction: column; gap: 16px; }
 /* A little narrower than other cards so "Phone number" fits next to "Delete requested" on a 360 phone */
