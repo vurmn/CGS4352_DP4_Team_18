@@ -23,7 +23,7 @@
       openedDaysAgo: 31,
       takeBackNote: 'Your account and past orders keep working.',
       practices: { keptFor: 'Until you ask them to delete it', sharedWith: '6 advertising partners', usedFor: 'Ads and marketing emails' },
-      //What the receipt says once every take-back item is turned off (fixes P3-5)
+      //What the receipt says once every take-back item is turned off heuristic eval fix
       practicesAfter: { keptFor: 'Until you ask them to delete it', sharedWith: 'No advertising partners', usedFor: 'Your orders and sign-in' },
       items: [
         { type: 'email', verdict: 'needed', note: 'Order receipts and sign-in links' },
