@@ -9,9 +9,10 @@
   // List state lives out here, so coming back from a receipt keeps your search and filter
   const view = { q: '', filter: 'all', searching: false };
   //remembers the switches when going to the delete screen and back
+  let undoToast = null;
   let draft = null;
   // The "Done, 3 changes applied" toast and the receipt its Undo belongs to
-  let lastchanges = null;
+  let lastChanges = null;
   // The toast a receipt is making room for at the top, so it never sits on the header
   let roomFor = null;
 
