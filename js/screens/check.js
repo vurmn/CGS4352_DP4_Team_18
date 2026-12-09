@@ -104,8 +104,8 @@
 
   function askTitle(r, app) {
     const n = r.asks.length;
-    if (r.kind === 'cookies') return app.name + ' wants to use ' + NC.dom.plural(n, 'kind') + ' of cookies';
-    return app.name + ' is asking for ' + NC.dom.plural(n, 'thing');
+    if (r.kind === 'cookies') return app.name + ' requests ' + NC.dom.plural(n, 'cookie type');
+    return app.name + ' requests ' + NC.dom.plural(n, 'permission');
   }
 
   function labels(types) {
@@ -505,10 +505,13 @@
     const t = typeOf(a.type);
     return c.row({
       className: 'ask-row',
-      left: c.iconTile(t.icon, { tone: TILE_TONE[a.verdict] || 'cream', size: 42 }),
+      left: c.iconTile(t.icon, { tone: 'cream', size: 38 }),
       title: t.label,
       subtitle: a.reason,
-      right: h('span.ask-right', c.verdict(a.verdict), h('span.ask-why', NC.icon('info', { size: 15 }), 'Why?')),
+      right: h('span.ask-right',
+        c.verdict(a.verdict),
+        h('span.ask-why', NC.icon('info', { size: 16}))
+      ),
       ariaLabel: t.label + ', ' + (VERDICT_WORD[a.verdict] || a.verdict) + '. ' + a.reason + '. Show why',
       onClick: () => openWhy(r, a),
     });
@@ -554,15 +557,23 @@
       c.iconButton('x', { label: 'Close. Decide later', className: 'check-close', onClick: leave }));
     // The rules tip goes right under the rows, so on small phones it peeks out above the buttons instead of hiding below them
     const content = [
-      head,
-      c.title(askTitle(r, app), { size: 'lg', as: 'h1', className: 'check-title' }),
-      h('p.check-sub', 'Here\'s what the ' + noun(r, app) + ' actually needs to work.'),
-      c.list(r.asks.map((a) => askRow(r, app, a)), { className: 'check-asks' }),
-      cookieTip(r),
-      r.note ? c.banner({ icon: 'check', tone: 'green', text: r.note, className: 'check-note' }) : null,
-    ];
+  head,
+  c.title(
+    r.kind === 'cookies' ? 'Review cookies' : 'Review permissions',
+    { size: 'lg', as: 'h1', className: 'check-title' }
+  ),
+  h('p.check-sub', askTitle(r, app) + '.'),
+  c.list(r.asks.map((a) => askRow(r, app, a)), { className: 'check-asks' }),
+  cookieTip(r),
+  r.note ? h('p.check-note',
+    NC.icon('check', { size: 18 }),
+    h('span', r.note)
+  ) : null,
+];
     const footer = [
-      c.button('Allow only what\'s needed', {
+      c.button(needed(r).length
+        ? 'Allow ' + NC.dom.listText(needed(r).map(lower)) + ' only'
+        : 'Decline all' , {
         id: 'check-allow',
         onClick: () => {
           decide(r.id, needed(r), 'needed');
@@ -570,7 +581,7 @@
         },
       }),
       // Choose swaps into the same spot like Allow does, so closing the sheet later (even after an Undo) always lands where they opened it
-      c.button('Choose for myself', { variant: 'secondary', onClick: () => NC.router.go('/check/' + r.id + '/choose', { replace: true, transition: 'none' }) }),
+      c.button('Customize permissions', { variant: 'secondary', onClick: () => NC.router.go('/check/' + r.id + '/choose', { replace: true, transition: 'none' }) }),
     ];
     el = stage(r, 'review', { content: content, footer: footer, onEscape: leave, onSwipe: leave });
     return el;
@@ -596,12 +607,7 @@
       : null;
     // The dots take the verdict's colors, so a small key says which ones mean "asks"
     const sim = w.similar
-      ? h('div.why-part',
-        h('h3.why-label', similarLabel(r, app)),
-        c.dots(w.similar.yes, w.similar.total, { label: w.similar.text }),
-        h('p.why-dots-key', { 'aria-hidden': 'true' },
-          h('span.why-key', h('span.dot.dot--yes'), 'Asks'),
-          h('span.why-key', h('span.dot.dot--no'), 'Doesn\'t ask')))
+      ? part(similarLabel(r, app), w.similar.text)
       : null;
     sheet = NC.ui.sheet({
       className: 'why-sheet',
@@ -610,15 +616,15 @@
           c.iconButton('back', { label: 'Back to the list', onClick: () => sheet.close('button') }),
           h('p.why-nav-title', t.label),
           h('span.why-nav-gap')),
-        h('div.why-top', c.iconTile(t.icon, { tone: TILE_TONE[a.verdict] || 'cream', size: 60 }), c.verdict(a.verdict)),
+        h('div.why-top', c.iconTile(t.icon, { tone: 'cream', size: 42 }), c.verdict(a.verdict)),
         h('h2.title-lg.why-title', whyTitle(app, a)),
-        part('What they want', w.want),
-        part('Why they need it', w.because),
-        part('If you said no', w.ifNo),
+        part('What they access', w.want),
+        part('Why they ask', w.because),
+        part('If you decline', w.ifNo),
         sim,
         rate,
       ],
-      footer: [c.button('Got it', { variant: 'dark', onClick: () => sheet.close('button') })],
+      footer: [c.button('Back to permissions', { variant: 'dark', onClick: () => sheet.close('button') })],
     });
     sheet.el.classList.add('why-sheet--' + a.verdict);
   }
@@ -674,7 +680,7 @@
     const content = [
       h('div.check-nav',
         c.iconButton('back', { label: 'Back', onClick: goBack }),
-        h('p.check-nav-title', 'Choose for yourself'),
+        h('p.check-nav-title', 'Customize permissions'),
         h('span.check-nav-gap')),
       c.title('What should ' + app.name + ' get?', { size: 'lg', as: 'h1', className: 'choose-title' }),
       h('div.list.choose-list', items),
@@ -815,14 +821,14 @@
     if (hasReceipt(r.appId)) {
       receipt = h('p.done-receipt',
         NC.icon('receipt', { size: 20, className: 'done-receipt-icon' }),
-        h('span', 'Receipt saved ·'),
+      //h('span', 'Receipt saved .'),
         h('button.link.done-receipt-link', {
           type: 'button',
           onClick: () => {
             leaving();
             NC.router.go('/receipts/' + r.appId);
           },
-        }, 'View receipt'));
+        }, 'View saved receipt'));
     }
     const decidedOn = d.mode === 'rules'
       ? 'Answered by your rules · ' + NC.dom.fmtDate(d.at, 'day')
@@ -840,7 +846,7 @@
           h('span.done-val', d.declined.length ? labels(d.declined).join(', ') : 'Nothing'))),
       rule,
       receipt,
-      cookieTip(r),
+      //cookieTip(r),
     ];
     const goHome = () => {
       leaving();
@@ -954,7 +960,7 @@
         className: 'requests',
         nav: c.navBar({ title: 'Requests', back: '/home' }),
         body: [
-          h('p.lead.requests-lead', 'Every app and site that asked for your info. Tap one to see what it wants.'),
+          h('p.lead.requests-lead', 'Review your privacy requests'),
           c.section(waiting.length ? 'Waiting for you · ' + waiting.length : 'Waiting for you',
             waiting.length
               ? c.card(c.list(waiting.map(waitingRow)), { className: 'requests-card' })
