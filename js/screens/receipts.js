@@ -1199,7 +1199,7 @@ function changesSummary(id) {
   }
 
   function resetView() {
-    lastChanges - null;
+    lastChanges = null;
     view.q = '';
     view.filter = 'all';
     view.searching = false;
