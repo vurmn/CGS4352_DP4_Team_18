@@ -11,7 +11,7 @@
   //remembers the switches when going to the delete screen and back
   let draft = null;
   // The "Done, 3 changes applied" toast and the receipt its Undo belongs to
-  let undoToast = null;
+  let lastchanges = null;
   // The toast a receipt is making room for at the top, so it never sits on the header
   let roomFor = null;
 
@@ -684,13 +684,20 @@
       className: 'rc-item',
     });
   }
-  //fix #1 
+  //fix #1
   function practicesCard(r) {
-    //Is anything that can be taken back still being shared?
-    //.some() returns true if at least one item matches the test
-    const stillShared = r.items.some((i) => i.takeBack && i.status === 'shared');
-    //If everything was taken back and we have "after" text, show it. Otherwise show the original
-    const pr = (!stillShared && r.practicesAfter) || r.practices || {};
+    const base = r.practices || {};
+    //items that can be taken back
+    const takeBackItems = r.items.filter((i) => i.takeBack);
+    //true when all of them are off
+    const allBackedOff = takeBackItems.length > 0 && takeBackItems.every((i) => i.status !== 'shared');
+    let pr = base;
+    if (allBackedOff) {
+      //use the after text or swap the ad partner count
+      pr = r.practicesAfter || Object.assign({}, base, {
+        sharedWith: /(advertising|ad) partners/i.test(base.sharedWith || '') ? 'No advertising partners' : base.sharedWith,
+      });
+    }
     const kv = (k, v) => [h('dt', k), h('dd', v || 'Not listed')];
     return c.card([
       h('h3.label.rc-card-label', 'What they do with it'),
@@ -925,6 +932,7 @@
             h('p.rc-head-meta', headMeta(r, a))),
           historyButton(r)),
         h('div.rc-cards',
+          changesSummary(r.id),
           tracking ? trackerCard(r, a) : null,
           c.card([
             h('h3.label.rc-card-label', 'They have:'),
@@ -1017,7 +1025,30 @@
       ],
     });
   }
+  
+function changesSummary(id) {
+  if (!lastChanges || lastChanges.id !== id) {
+    return null;
+  }
 
+  const changes = lastChanges.changes;
+
+  return h('div.rc-changes-card',
+    h('h3', 'Changes just made'),
+    h('p', changes.length + ' permissions updated'),
+    ...changes.map((change) =>
+      h('div.rc-change-row',
+        h('strong', label(change.type)),
+        h('span',
+          change.from.replaceAll('_', ' ') +
+          ' → ' +
+          change.to.replaceAll('_', ' ')
+        )
+      )
+    )
+  );
+}
+  
   //change screen with on and off switches
   function renderChange(p) {
     const R = recs();
@@ -1114,8 +1145,12 @@
       }
       draft = null;
       NC.dom.haptic(15);
-      const n = result.changes.length;
-      leaveTo(back);
+     const n = result.changes.length;
+      lastChanges = {
+      id: r.id,
+      changes: result.changes
+      };
+  leaveTo(back);
       const t = receiptToast('Saved. ' + NC.dom.plural(n, 'change') + ' applied.', {
         action: {
           label: 'Undo',
