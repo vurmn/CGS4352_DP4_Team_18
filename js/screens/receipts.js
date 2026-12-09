@@ -796,11 +796,24 @@
     });
 
     const offer = ruleOffer(r, a);
-    const links = [
-      d.message ? h('button.link', { type: 'button', onClick: showEmail }, NC.icon('mail', { size: 18 }), 'See the email you sent') : null,
-      offer,
-    ].filter(Boolean);
-
+    const revisePath =
+  '/receipts/' + r.id + '/delete/revise';
+const links = [
+  d.message ? h('button.link', {
+    type: 'button',
+    onClick: showEmail
+  }, NC.icon('mail', { size: 18 }),
+  'See the email you sent') : null,
+  d.status === 'sent' && NC.router.has(revisePath)
+    ? h('button.link', {
+        type: 'button',
+        onClick: () => NC.router.go(revisePath)
+      },
+      NC.icon('edit', { size: 18 }),
+      'Edit and resend request')
+    : null,
+  offer,
+].filter(Boolean);
     return c.card([
       h('div.rc-track-head',
         c.iconTile('clock', { tone: 'amber', size: 40 }),
@@ -1197,6 +1210,7 @@ function changesSummary(id) {
     card.classList.add('card--raised');
     return card;
   }
+
 
   function resetView() {
     lastChanges = null;
