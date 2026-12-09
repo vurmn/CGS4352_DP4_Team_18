@@ -1159,6 +1159,7 @@ function changesSummary(id) {
             undoToast = null;
             lastChanges = null;
             R.undoChanges(result);
+            NC.router.go(back, {replace:true, transition: 'none', force:true});
             receiptToast('Changes undone. Your earlier choices are back.', { tone: 'info' }, r.id, true);
           },
         },
