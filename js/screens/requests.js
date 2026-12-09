@@ -754,6 +754,113 @@
     });
   }
 
+function reviseRequestScreen(params) {
+  const id = params.id;
+  const rec = getReceipt(id);
+
+  if (!rec) return missingScreen();
+
+  const app = appFor(rec);
+  const del = rec.deletion;
+
+  if (!del || del.status !== 'sent') {
+    NC.router.go(receiptPath(id), {
+      replace: true,
+      force: true
+    });
+    return null;
+  }
+
+  const field = c.field({
+    label: 'Edit your deletion request',
+    multiline: true,
+    rows: 13,
+    value: del.message || '',
+    className: 'dr-edit-field'
+  });
+
+  const saveBtn = c.button('Save and resend request', {
+    icon: 'send',
+    onClick: () => {
+      const updated = field.value().trim();
+
+      if (!updated) {
+        field.setError('Your message cannot be empty.');
+        field.focus();
+        return;
+      }
+
+      if (updated === (del.message || '').trim()) {
+        toast('No changes to resend', { tone: 'info' });
+        return;
+      }
+
+      const now = new Date().toISOString();
+
+      try {
+        NC.receipts.update(id, (r) => {
+          r.deletion.message = updated;
+          r.deletion.revisedAt = now;
+
+          r.history = Array.isArray(r.history)
+            ? r.history : [];
+
+          r.history.push({
+            id: 'h' + Date.now().toString(36),
+            at: now,
+            kind: 'delete',
+            text: 'Deletion request revised and resent'
+          });
+
+          return r;
+        });
+
+        NC.router.go(receiptPath(id), {
+          replace: true,
+          force: true
+        });
+
+        toast('Revised request saved', {
+          tone: 'success'
+        });
+      } catch (error) {
+        console.error('Could not revise request', error);
+        toast('Could not save changes', {
+          tone: 'error'
+        });
+      }
+    }
+  });
+
+  return c.screen({
+    nav: c.navBar({
+      title: 'Edit delete request',
+      back: receiptPath(id)
+    }),
+    className: 'dr-letterpage',
+    body: [
+      c.title('Revise your request', {
+        size: 'lg',
+        className: 'dr-title'
+      }),
+      h('p.lead.dr-lead',
+        'Edit your previous message without starting over.'),
+      c.card([
+        h('p.dr-edit-note',
+          'To: ' + contactFor(app)),
+        field
+      ], { className: 'dr-letter-card' })
+    ],
+    footer: saveBtn
+  });
+}
+
+NC.router.add('/receipts/:id/delete/revise', {
+  tab: 'receipts',
+  title: 'Edit delete request',
+  render: reviseRequestScreen
+});
+
   NC.router.add('/receipts/:id/delete', {
     tab: null,
     title: 'Delete request',
