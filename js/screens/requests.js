@@ -273,8 +273,11 @@
       });
       return row;
     });
+    //delete account seperate from other things to prevent accident
+    const dataRows = rows.filter((r, i) => list[i].type !== 'account');
+    const accountRows = rows.filter((r, i) => list[i].type === 'account');
 
-    
+
     const otherField = c.field({
       label: 'Tell them why',
       multiline: true,
@@ -307,7 +310,8 @@
         c.title('What should ' + app.name + ' delete?', { size: 'lg', className: 'dr-title' }),
         h('p.lead.dr-lead', "We'll write the request for you. Companies usually have 45 days to reply."),
         h('div.dr-all', h('p.dr-all-tip', 'Tick all that apply.'), allLink),
-        c.card(c.list(rows), { className: 'dr-card' }),
+        c.card(c.list(dataRows), { className: 'dr-card' }),
+        c.card(c.list(accountRows), { className: 'dr-danger' }),
         accountHint,
         h('section.dr-why', { 'aria-labelledby': 'dr-why-label' },
           h('h2.label.dr-why-label', { id: 'dr-why-label' }, 'Why are you making this change? (Optional)'),

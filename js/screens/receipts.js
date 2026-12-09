@@ -817,6 +817,21 @@
     })))), { className: 'rc-history' });
   }
 
+  // new history button that auto scroll to bottom so people know history section exist
+  function historyButton(r) {
+    if (!r.history.length) return null;
+    return c.button('History', {
+      variant: 'secondary',
+      small: true,
+      block: false,
+      className: 'rc-head-history',
+      onClick: (e) => {
+        const body = e.currentTarget.closest('.screen-body');
+        body.scrollTop = body.scrollHeight;
+      },
+    });
+  }
+
   // A toast on a receipt sits right under the nav. The receipt makes room for it at the top, so the
   // header moves down instead of hiding behind it (like the DP3 Walmart receipt)
   function toastLive(el) {
@@ -903,7 +918,8 @@
           c.appTile(a, { size: 60 }),
           h('div.rc-head-text',
             c.title(a.name, { size: 'lg', as: 'h2', className: 'rc-name' }),
-            h('p.rc-head-meta', headMeta(r, a)))),
+            h('p.rc-head-meta', headMeta(r, a))),
+          historyButton(r)),
         h('div.rc-cards',
           tracking ? trackerCard(r, a) : null,
           c.card([
