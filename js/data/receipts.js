@@ -7,7 +7,7 @@
   // Statuses where the company still holds the real thing
   const HOLDS = ['shared', 'pending_delete'];
   // Statuses that mean they never got it, or it's gone now
-  const GONE = ['not_shared', 'declined', 'deleted'];
+  const GONE = ['not_shared', 'declined', 'deleted', 'off', 'unsubscribed'];
   const TAKE_BACK_STATUS = { mask: 'masked', off: 'off', unsubscribe: 'unsubscribed', revoke: 'not_shared' };
   // The order take back options show up in, so the review reads the same every time
   const ACTION_ORDER = { off: 0, mask: 1, revoke: 2, unsubscribe: 3 };

@@ -674,7 +674,13 @@
       left: h('span.rc-item-icon', NC.icon(typeIcon(i.type), { size: 22 })),
       title: label(i.type),
       subtitle: sub,
-      right: i.status === 'shared' ? c.verdict(i.verdict) : c.status(i.status),
+      right: i.status === 'off' // changed to when toggled off show gray icon 
+  ? c.chip('Turned off', { tone: 'gray', icon: 'x' })
+  : i.status === 'unsubscribed'
+    ? c.chip('Unsubscribed', { tone: 'gray', icon: 'x' })
+    : i.status === 'shared'
+      ? c.verdict(i.verdict)
+      : c.status(i.status),
       className: 'rc-item',
     });
   }
