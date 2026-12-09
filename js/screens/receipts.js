@@ -11,7 +11,7 @@
   //remembers the switches when going to the delete screen and back
   let draft = null;
   // The "Done, 3 changes applied" toast and the receipt its Undo belongs to
-  let undoToast = null;
+  let lastchanges = null;
   // The toast a receipt is making room for at the top, so it never sits on the header
   let roomFor = null;
 
@@ -1017,7 +1017,30 @@
       ],
     });
   }
+  
+function changesSummary(id) {
+  if (!lastChanges || lastChanges.id !== id) {
+    return null;
+  }
 
+  const changes = lastChanges.changes;
+
+  return h('div.rc-changes-card',
+    h('h3', 'Changes just made'),
+    h('p', changes.length + ' permissions updated'),
+    ...changes.map((change) =>
+      h('div.rc-change-row',
+        h('strong', label(change.type)),
+        h('span',
+          change.from.replaceAll('_', ' ') +
+          ' → ' +
+          change.to.replaceAll('_', ' ')
+        )
+      )
+    )
+  );
+}
+  
   //change screen with on and off switches
   function renderChange(p) {
     const R = recs();
