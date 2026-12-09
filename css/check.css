@@ -268,14 +268,31 @@
 .check-close:active:not(:disabled) { background: transparent; }
 .check-close:active::before { background: var(--line); }
 
-.check-title { max-width: 16rem; margin-top: 14px; text-wrap: pretty; }
-.check-sub { margin-top: 6px; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); }
+/*.check-title { max-width: 16rem; margin-top: 14px; text-wrap: pretty; } */
+.check-title {
+  max-width: 100%;
+  margin-top: 18px;
+  margin-bottom: 8px;
+  text-wrap: pretty;
+}
 
-.check-asks { margin: 8px 0 12px; }
+.check-sub { margin-top: 4px; font-size: 0.875rem; line-height: 1.4; color: var(--muted); }
+
+/*.check-asks { margin: 8px 0 12px; }
 .ask-row.row { gap: 14px; padding: 9px 0; }
 .ask-row .row-title { font-size: 1rem; }
-.ask-row .row-sub { margin-top: 2px; }
-.ask-right { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+.ask-row .row-sub { margin-top: 2px; }*/
+.check-asks { margin: 12px 0 16px; }
+.ask-row.row { gap: 12px; padding: 12px 0; }
+.ask-row .row-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.ask-row .row-sub {
+  margin-top: 4px;
+  line-height: 1.4;
+}
+/*.ask-right { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
 .ask-why {
   display: inline-flex;
   align-items: center;
@@ -284,7 +301,36 @@
   font-weight: 600;
   line-height: 1;
   color: var(--accent);
+}*/
+.ask-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
+
+.ask-why {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+
+.check-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0 12px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--green-ink);
+}
+
+.check-note .icon {
+  flex-shrink: 0;
+}
+
 
 /* "Set up rules" tip on cookie banners. The link color stays readable on peach */
 .check-tip {
@@ -317,9 +363,16 @@
 }
 .check-nav-title { text-align: center; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; }
 
-.choose-title { margin-top: 14px; text-wrap: balance; }
+/*.choose-title { margin-top: 14px; text-wrap: balance; }
 .choose-list { margin-top: 8px; }
-.choose-item { padding: 9px 0; }
+.choose-item { padding: 9px 0; } */
+.choose-title {
+  margin-top: 18px;
+  text-wrap: balance;
+}
+.choose-list { margin-top: 16px; }
+.choose-item { padding: 12px 0; }
+
 .choose-row { display: flex; align-items: center; gap: 12px; }
 .choose-info {
   flex: 1;
@@ -347,8 +400,8 @@
 .done-mark {
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
+  width: 60px;
+  height: 60px;
   margin: 2px auto 0;
   border-radius: 50%;
   background: var(--green-bg);
@@ -402,29 +455,90 @@
 .check-sheet--done .check-tip { margin: 14px 0 0; }
 
 /* Why pop-up */
-.why-sheet .sheet__body { padding-top: 0; }
+.why-sheet .sheet__body {
+  padding-top: 0;
+}
+
 .why-nav {
   display: grid;
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
   margin: 0 -12px;
 }
-.why-nav-title { text-align: center; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; }
-.why-top { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
-.why-title { margin-top: 18px; text-wrap: pretty; }
-.why-part { margin-top: 18px; }
-.why-label { font-size: 0.8125rem; font-weight: 600; line-height: 1.3; color: var(--accent); }
-.why-text { margin-top: 6px; font-size: 1rem; line-height: 1.45; color: var(--ink); }
-.why-part .dots { margin-top: 10px; }
-.why-rate { margin-top: 8px; }
-/* The "asks" dots take the verdict's color: red for Not needed (like DP3), amber for Optional and
-   green for Needed, where asking is normal. The key under the dots picks up the same colors */
-.why-sheet--needed .dot--yes { background: var(--green); }
-.why-sheet--needed .dot--no { background: var(--box); }
-.why-sheet--optional .dot--yes { background: var(--amber); }
-.why-sheet--optional .dot--no { background: var(--box); }
-.why-dots-key { display: flex; gap: 16px; margin-top: 8px; font-size: 0.8125rem; color: var(--ink-2); }
-.why-key { display: inline-flex; align-items: center; gap: 6px; }
+
+.why-nav-title {
+  text-align: center;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.why-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+.why-title {
+  margin-top: 16px;
+  text-wrap: pretty;
+}
+
+.why-part {
+  margin-top: 20px;
+}
+
+.why-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.why-text {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.why-part .dots {
+  margin-top: 10px;
+}
+
+.why-rate {
+  margin-top: 8px;
+}
+
+/* Consistent colors for all permission comparisons */
+.why-sheet .dot--yes {
+  background: #595959;
+}
+
+.why-sheet .dot--no {
+  background: #D9D9D9;
+}
+
+.why-dots-key {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.why-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.why-dots-key .dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
 .why-dots-key .dot { flex: none; width: 10px; height: 10px; }
 
 /* Requests inbox */

@@ -1,15 +1,10 @@
-// Home: the greeting, this week's numbers, and the Priority list that every feature adds its cards to.
-// Home itself only adds up what the hooks hand it, so a missing teammate file just means fewer cards.
+// Home displays user's greeting and privacy request cards
+// collects and sorts cards by priority
 (function () {
   const NC = (window.NC = window.NC || {});
   if (!NC.dom || !NC.c || !NC.router) return;
   const { h } = NC.dom;
   const c = NC.c;
-
-  function num(v) {
-    const n = Number(v);
-    return isFinite(n) && n > 0 ? Math.round(n) : 0;
-  }
 
   function user() {
     try {
@@ -23,25 +18,7 @@
     const name = u && u.name ? String(u.name).trim() : '';
     return name ? name.split(/\s+/)[0] : 'there';
   }
- /*
-  // The base numbers live in the requests slice, everything that happened since comes from the hooks
-  function stats() {
-    let base = null;
-    try {
-      const s = NC.store && typeof NC.store.get === 'function' ? NC.store.get('requests') : null;
-      base = s && s.stats ? s.stats : null;
-    } catch (e) {
-      base = null;
-    }
-    const out = { checked: num(base && base.checkedBase), declined: num(base && base.declinedBase), waiting: 0 };
-    NC.hooks.collect('home-stats').forEach((x) => {
-      if (!x || typeof x !== 'object') return;
-      out.checked += num(x.checked);
-      out.declined += num(x.declined);
-      out.waiting += num(x.waiting);
-    });
-    return out;
-  }*/
+ 
 
   function cards() {
     return NC.hooks.collect('home-cards')
@@ -51,38 +28,10 @@
       .map((x) => x.el);
   }
 
-  // dom.js has the shared check, the fallback is just for an older dom.js
-  function reduced() {
-    if (typeof NC.dom.reducedMotion === 'function') return NC.dom.reducedMotion();
-    if (document.documentElement.classList.contains('reduce-motion')) return true;
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }
-  /*
-  // "waiting for you" just takes them down to the list, and the label gets focus for keyboard folks
-  function toPriority(screen) {
-    const body = screen.querySelector('.screen-body');
-    const target = screen.querySelector('.home-priority');
-    if (!body || !target) return;
-    body.scrollTo({ top: Math.max(0, target.offsetTop - 12), behavior: reduced() ? 'auto' : 'smooth' });
-    const label = target.querySelector('.section-label');
-    if (label) {
-      label.setAttribute('tabindex', '-1');
-      label.focus({ preventScroll: true });
-    }
-    target.classList.remove('is-flash');
-    void target.offsetWidth;
-    target.classList.add('is-flash');
-  }*/
-
   function openRequests() {
     if (NC.router.has('/requests')) NC.router.go('/requests');
   }
 
- /* function statButton(n, label, aria, onClick) {
-    return h('button.home-stat', { type: 'button', 'aria-label': aria, onClick: onClick },
-      h('span.home-stat-num', String(n)),
-      h('span.home-stat-label', label));
-  }*/
 
   function avatar(u) {
     const letter = firstName(u) === 'there' ? '?' : firstName(u)[0].toUpperCase();
@@ -97,10 +46,8 @@
     const hasInbox = NC.router.has('/requests');
 
     const head = h('div.home-head',
-      h('h1.home-hello',
-        h('span.home-greet', NC.dom.greeting() + ','),
-        h('span.home-name', firstName(u))),
-      avatar(u));
+      h('h1.home-hello', 'Hi, ' + firstName(u)),
+       avatar(u));
 
     const seeAll = hasInbox
       ? h('button.link.home-see-all', { type: 'button', onClick: openRequests }, 'See all requests')
@@ -111,7 +58,7 @@
         icon: 'checkCircle',
         tone: 'green',
         title: 'You\'re all caught up',
-        text: 'Nothing needs you right now. When an app asks for something, it\'ll show up here.',
+        text: 'No pending privacy requests.',
         action: hasInbox ? c.button('See past requests', { variant: 'secondary', small: true, block: false, onClick: openRequests }) : null,
       }), { pad: false, className: 'home-empty' });
 
@@ -119,7 +66,7 @@
       className: 'home',
       body: [
         head,
-        c.section('Priority', body, { action: list.length ? seeAll : null, className: 'home-priority' }),
+        c.section('Needs your attention', body, { action: list.length ? seeAll : null, className: 'home-priority' }),
       ],
     });
     return screen;
