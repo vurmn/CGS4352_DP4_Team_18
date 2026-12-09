@@ -684,13 +684,20 @@
       className: 'rc-item',
     });
   }
-  //fix #1 
+  //fix #1
   function practicesCard(r) {
-    //Is anything that can be taken back still being shared?
-    //.some() returns true if at least one item matches the test
-    const stillShared = r.items.some((i) => i.takeBack && i.status === 'shared');
-    //If everything was taken back and we have "after" text, show it. Otherwise show the original
-    const pr = (!stillShared && r.practicesAfter) || r.practices || {};
+    const base = r.practices || {};
+    //items that can be taken back
+    const takeBackItems = r.items.filter((i) => i.takeBack);
+    //true when all of them are off
+    const allBackedOff = takeBackItems.length > 0 && takeBackItems.every((i) => i.status !== 'shared');
+    let pr = base;
+    if (allBackedOff) {
+      //use the after text or swap the ad partner count
+      pr = r.practicesAfter || Object.assign({}, base, {
+        sharedWith: /(advertising|ad) partners/i.test(base.sharedWith || '') ? 'No advertising partners' : base.sharedWith,
+      });
+    }
     const kv = (k, v) => [h('dt', k), h('dd', v || 'Not listed')];
     return c.card([
       h('h3.label.rc-card-label', 'What they do with it'),
