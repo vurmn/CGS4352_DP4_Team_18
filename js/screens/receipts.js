@@ -1157,6 +1157,7 @@ function changesSummary(id) {
           label: 'Undo',
           onClick: () => {
             undoToast = null;
+            lastChanges = null;
             R.undoChanges(result);
             receiptToast('Changes undone. Your earlier choices are back.', { tone: 'info' }, r.id, true);
           },
@@ -1197,6 +1198,7 @@ function changesSummary(id) {
   }
 
   function resetView() {
+    lastChanges - null;
     view.q = '';
     view.filter = 'all';
     view.searching = false;
