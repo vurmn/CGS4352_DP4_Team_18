@@ -9,9 +9,9 @@
   // List state lives out here, so coming back from a receipt keeps your search and filter
   const view = { q: '', filter: 'all', searching: false };
   //remembers the switches when going to the delete screen and back
+  let undoToast = null;
   let draft = null;
   // The "Done, 3 changes applied" toast and the receipt its Undo belongs to
-  let undoToast = null; // Stores the toast and undo 
   let lastChanges = null;
   // The toast a receipt is making room for at the top, so it never sits on the header
   let roomFor = null;
@@ -1157,7 +1157,9 @@ function changesSummary(id) {
           label: 'Undo',
           onClick: () => {
             undoToast = null;
+            lastChanges = null;
             R.undoChanges(result);
+            NC.router.go(back, {replace:true, transition: 'none', force:true});
             receiptToast('Changes undone. Your earlier choices are back.', { tone: 'info' }, r.id, true);
           },
         },
@@ -1197,6 +1199,7 @@ function changesSummary(id) {
   }
 
   function resetView() {
+    lastChanges = null;
     view.q = '';
     view.filter = 'all';
     view.searching = false;
