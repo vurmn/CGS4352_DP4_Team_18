@@ -11,7 +11,8 @@
   //remembers the switches when going to the delete screen and back
   let draft = null;
   // The "Done, 3 changes applied" toast and the receipt its Undo belongs to
-  let lastchanges = null;
+  let undoToast = null; // Stores the toast and undo 
+  let lastChanges = null;
   // The toast a receipt is making room for at the top, so it never sits on the header
   let roomFor = null;
 
