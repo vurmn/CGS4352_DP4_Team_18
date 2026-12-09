@@ -727,12 +727,12 @@
     // skipped or undid take back: say what's still out there and offer the way back to it
     const left = stillShared(rec);
     if (left.length) {
-      const takeUrl = receiptPath(id) + '/take-back';
+      const takeUrl = receiptPath(id) + '/change';
       rows.push(h('div.dr-done-row.dr-done-left',
         c.iconTile('alert', { tone: 'amber', size: 30 }),
         h('div.dr-done-text',
           h('p.dr-done-line', 'Still shared: ' + NC.dom.listText(left.map((i) => typeLabel(i.type)))),
-          NC.router.has(takeUrl) ? h('button.link.dr-done-link', { type: 'button', onClick: () => NC.router.go(takeUrl) }, 'Take back access', NC.icon('chev', { size: 16 })) : null)));
+          NC.router.has(takeUrl) ? h('button.link.dr-done-link', { type: 'button', onClick: () => NC.router.go(takeUrl) }, 'Change what ' + app.name + ' gets', NC.icon('chev', { size: 16 })) : null)));
     }
     let lead = 'Nothing changed this time. You can come back to it any time.';
     if (lines.length) lead = left.length ? "Here's what changed so far." : "Here's everything that changed.";

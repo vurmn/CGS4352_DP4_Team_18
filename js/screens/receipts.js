@@ -8,7 +8,7 @@
 
   // List state lives out here, so coming back from a receipt keeps your search and filter
   const view = { q: '', filter: 'all', searching: false };
-  // Take back ticks survive a trip to the delete screen and back
+  //remembers the switches when going to the delete screen and back
   let draft = null;
   // The "Done, 3 changes applied" toast and the receipt its Undo belongs to
   let undoToast = null;
@@ -890,19 +890,17 @@
     const a = app(r.appId);
     const have = r.items.filter((i) => !R.isGone(i));
     const gone = r.items.filter((i) => R.isGone(i));
-    const canTake = R.takeBackOptions(r).length > 0;
+    //button that stays even if everything off
+    const canChange = R.changeOptions(r).length > 0;
     const anyHeld = r.items.some((i) => !R.isGone(i));
     const d = r.deletion;
     const tracking = d && (d.status === 'sent' || d.status === 'done');
     const canDelete = canAskDelete(r.id) && (!tracking || (d.status === 'done' && anyHeld));
-    const choosePath = r.requestId ? '/check/' + r.requestId + '/choose' : null;
-    const canChange = !!(choosePath && NC.router.has(choosePath));
 
     const actions = [];
-    if (canTake) actions.push(c.button('Take back access', { onClick: () => NC.router.go('/receipts/' + r.id + '/take-back') }));
-    if (canChange) actions.push(c.button('Change what ' + a.name + ' gets', { variant: 'secondary', onClick: () => NC.router.go(choosePath) }));
+    if (canChange) actions.push(c.button('Change what ' + a.name + ' gets', { onClick: () => NC.router.go('/receipts/' + r.id + '/change') }));
     if (canDelete) {
-      const solo = !canTake && !canChange;
+      const solo = !canChange;
       actions.push(c.button('Ask them to delete my data', {
         variant: solo ? 'primary' : 'secondary',
         icon: solo ? 'trash' : null,
@@ -939,7 +937,7 @@
     return screen;
   }
 
-  // Take back access
+  //change what x gets
 
   NC.router.onChange((cur) => {
     // A search stays while you hop in and out of receipts, but leaving the tab clears it
@@ -961,21 +959,48 @@
     else NC.router.go(path, { replace: true, transition: 'back' });
   }
 
-  function reviewLabel(o) {
-    return o.takeBack.label.replace(/\bmy\b/g, 'your');
+  //same colors and words as the choose screen
+  const TILE_TONE = { needed: 'green', optional: 'amber', not_needed: 'red' };
+  const VERDICT_WORD = { needed: 'needed', optional: 'optional', not_needed: 'not needed' };
+
+  function reduced() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
-  function reviewHint(o, a) {
+  //text that says what turning it off does
+  function offHint(o, a) {
+    if (!o.takeBack) return 'Turning it off stops ' + a.name + ' from getting it.';
     const m = maskedDetails();
-    if (o.takeBack.action === 'mask' && o.type === 'phone' && m.phone) return a.name + ' gets ' + m.phone + ' instead of your real number';
-    if (o.takeBack.action === 'mask' && o.type === 'email' && m.email) return a.name + ' gets ' + m.email + ' instead of your real email';
-    return o.takeBack.hint;
+    if (o.takeBack.action === 'mask' && o.type === 'phone' && m.phone) return 'Off: ' + a.name + ' gets ' + m.phone + ' instead of your real number.';
+    if (o.takeBack.action === 'mask' && o.type === 'email' && m.email) return 'Off: ' + a.name + ' gets ' + m.email + ' instead of your real email.';
+    return 'Off: ' + o.takeBack.hint + '.';
+  }
+
+  //info popup that shows the item note
+  function infoSheet(o, a) {
+    const part = (lbl, text) => (text ? h('div.why-part', h('h3.why-label', lbl), h('p.why-text', text)) : null);
+    let sh = null;
+    sh = sheet({
+      className: 'why-sheet',
+      body: [
+        h('div.why-nav',
+          c.iconButton('back', { label: 'Back to the list', onClick: () => sh.close('button') }),
+          h('p.why-nav-title', label(o.type)),
+          h('span.why-nav-gap')),
+        h('div.why-top', c.iconTile(typeIcon(o.type), { tone: TILE_TONE[o.verdict] || 'cream', size: 60 }), c.verdict(o.verdict)),
+        h('h2.title-lg.why-title', 'Why does ' + a.name + ' have your ' + lower(label(o.type)) + '?'),
+        part('What they use it for', o.note),
+        part('If you turn it off', offHint(o, a)),
+      ],
+      footer: [c.button('Got it', { variant: 'dark', onClick: () => sh.close('button') })],
+    });
+    if (sh && sh.el) sh.el.classList.add('why-sheet--' + o.verdict);
   }
 
   function stuckSheet(i, a, id) {
     const what = 'your ' + lower(label(i.type));
     sheet({
-      title: 'Why can\'t I take this back?',
+      title: 'Why can\'t I change this?',
       body: [
         h('p.rc-sheet-text', a.name + ' already saved ' + what + '. Switching things off only stops new sharing, it doesn\'t erase what they have.'),
         h('p.rc-sheet-text', 'To get it erased, send ' + a.name + ' a delete request. We\'ll write it for you.'),
@@ -987,16 +1012,17 @@
     });
   }
 
-  function renderTakeBack(p) {
+  //change screen with on and off switches
+  function renderChange(p) {
     const R = recs();
     const r = R && R.get(p.id);
     if (!r) return toList();
     const a = app(r.appId);
     const back = '/receipts/' + r.id;
-    const nav = c.navBar({ title: 'Take back access', back });
-    const opts = R.takeBackOptions(r);
+    const nav = c.navBar({ title: 'Change what ' + a.name + ' gets', back });
+    const opts = R.changeOptions(r);
     const stuck = R.stuckItems(r);
-    const kept = r.items.filter((i) => i.status === 'shared' && i.verdict === 'needed');
+    const kept = r.items.filter((i) => i.status === 'shared' && i.verdict === 'needed' && !opts.some((o) => o.type === i.type));
 
     if (!opts.length) {
       return c.screen({
@@ -1005,100 +1031,77 @@
         body: c.empty({
           icon: 'check',
           tone: 'green',
-          title: 'Nothing left to take back',
+          title: 'Nothing to change here',
           text: a.name + ' only has what it needs, or things only a delete request can remove.',
           action: c.button('Back to the receipt', { variant: 'secondary', small: true, block: false, onClick: () => NC.router.back(back) }),
         }),
       });
     }
 
-    const types = opts.map((o) => o.type);
-    let picked = draft && draft.id === r.id ? draft.picked.filter((t) => types.indexOf(t) >= 0) : opts.filter((o) => o.takeBack.recommended).map((o) => o.type);
-    draft = { id: r.id, picked };
-    const boxes = {};
+    //keep the switches the same after coming back
+    const start = {};
+    opts.forEach((o) => { start[o.type] = o.on; });
+    const on = Object.assign({}, start, draft && draft.id === r.id ? draft.on : {});
+    Object.keys(on).forEach((t) => { if (!(t in start)) delete on[t]; });
+    draft = { id: r.id, on };
 
-    const applyBtn = c.button('Apply changes', { disabled: !picked.length, onClick: () => review() });
-    const allBtn = h('button.link.rc-take-all', { type: 'button', onClick: () => setAll(picked.length < opts.length) });
-    const tip = h('p.rc-take-tip');
-    const need = h('p.rc-take-need', { hidden: !!picked.length, 'aria-live': 'polite' }, 'Tick at least one thing to continue.');
-    const recommended = opts.filter((o) => o.takeBack.recommended).map((o) => o.type);
-    const anyRecommended = recommended.length > 0;
-
-    // "We ticked" is only true while the ticks are still ours, after Clear it says what to do instead
+    const dirty = () => opts.some((o) => on[o.type] !== start[o.type]);
+    const saveBtn = c.button('Save my choices', { onClick: () => save() });
+    const need = h('p.rc-take-need', { 'aria-live': 'polite' }, 'Flip a switch to save a change.');
     function sync() {
-      draft.picked = picked;
-      applyBtn.disabled = !picked.length;
-      need.hidden = !!picked.length;
-      allBtn.textContent = picked.length < opts.length ? 'Select all' : 'Clear';
-      const ours = anyRecommended && picked.length === recommended.length && recommended.every((t) => picked.indexOf(t) >= 0);
-      tip.textContent = ours ? 'We ticked what ' + a.name + ' doesn\'t need.' : 'Tick what ' + a.name + ' should stop getting.';
+      draft.on = on;
+      saveBtn.disabled = !dirty();
+      need.hidden = dirty();
     }
 
-    function setAll(on) {
-      picked = on ? types.slice() : [];
-      Object.keys(boxes).forEach((t) => boxes[t].setOn(on, true));
-      sync();
-    }
-
-    const rows = opts.map((o) => {
-      const tid = NC.dom.uid('tb-title');
-      const hid = NC.dom.uid('tb-hint');
-      const box = c.checkbox({
-        checked: picked.indexOf(o.type) >= 0,
-        labelledBy: tid,
-        describedBy: hid,
-        onChange: (on) => {
-          picked = on ? picked.concat(o.type) : picked.filter((t) => t !== o.type);
+    const items = opts.map((o) => {
+      const nameId = NC.dom.uid('change-name');
+      const slot = h('div.choose-warn-slot', { 'aria-live': 'polite' });
+      //show a warning when a needed item is turned off
+      const showWarn = (isOn, reveal) => {
+        NC.dom.clear(slot);
+        if (o.verdict !== 'needed' || isOn) return;
+        const banner = c.banner({ icon: 'alert', tone: 'amber', text: a.name + ' needs this to work properly.', className: 'choose-warn' });
+        slot.appendChild(banner);
+        if (reveal && banner.scrollIntoView) banner.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+      };
+      const tog = c.toggle({
+        checked: on[o.type],
+        labelledBy: nameId,
+        onChange: (v) => {
+          on[o.type] = v;
+          showWarn(v, true);
           sync();
         },
       });
-      boxes[o.type] = box;
-      const iconName = o.takeBack.action === 'mask' ? 'mask' : typeIcon(o.type);
-      // The whole row is a big tap target for the checkbox, like a settings list
-      return h('div.rc-tb-row', { onClick: (e) => { if (!e.target.closest('.checkbox')) box.click(); } },
-        c.iconTile(iconName, { tone: 'cream', shape: 'square', size: 40 }),
-        h('div.rc-tb-main', h('p.rc-tb-title', { id: tid }, o.takeBack.label), h('p.rc-tb-hint', { id: hid }, o.takeBack.hint)),
-        box);
+      showWarn(on[o.type]);
+      return h('div.choose-item',
+        h('div.choose-row',
+          h('button.choose-info', { type: 'button', 'aria-label': label(o.type) + ', ' + (VERDICT_WORD[o.verdict] || o.verdict) + '. Show why', onClick: () => infoSheet(o, a) },
+            c.iconTile(typeIcon(o.type), { tone: TILE_TONE[o.verdict] || 'cream', size: 42 }),
+            h('span.choose-text',
+              h('span.choose-name', { id: nameId }, label(o.type), NC.icon('info', { size: 15, className: 'choose-i' })),
+              c.verdict(o.verdict))),
+          tog),
+        slot);
     });
 
+    //items that need a delete request
     const stuckRows = stuck.map((i) => h('div.rc-tb-row.is-stuck',
       c.iconTile(typeIcon(i.type), { tone: 'cream', shape: 'square', size: 40 }),
       h('div.rc-tb-main',
         h('p.rc-tb-title', label(i.type)),
-        h('p.rc-tb-hint', i.stuck || 'Can\'t be taken back here. Ask ' + a.name + ' to delete it instead.'),
+        h('p.rc-tb-hint', i.stuck || 'Can\'t be changed here. Ask ' + a.name + ' to delete it instead.'),
         canAskDelete(r.id) ? h('button.link.rc-tb-link', { type: 'button', onClick: () => NC.router.go(deleteFor(r.id, i.type)) }, 'Ask ' + a.name + ' to delete it', NC.icon('chev', { size: 16 })) : null),
-      c.iconButton('info', { label: 'Why can\'t I take back my ' + lower(label(i.type)) + '?', size: 22, className: 'rc-tb-info', onClick: () => stuckSheet(i, a, r.id) })));
+      c.iconButton('info', { label: 'Why can\'t I change my ' + lower(label(i.type)) + '?', size: 22, className: 'rc-tb-info', onClick: () => stuckSheet(i, a, r.id) })));
 
     const keptText = kept.length
       ? a.name + ' keeps ' + NC.dom.listText(kept.map((i) => 'your ' + lower(label(i.type)))) + ', because it needs ' + (kept.length === 1 ? 'it' : 'them') + ' to work.'
       : null;
 
-    function review() {
-      const chosen = opts.filter((o) => picked.indexOf(o.type) >= 0);
-      if (!chosen.length) return;
-      const n = chosen.length;
-      sheet({
-        title: 'Review your changes',
-        className: 'rc-review',
-        body: [
-          h('p.rc-review-lead', 'You\'re about to:'),
-          h('ul.rc-review-list', chosen.map((o) => h('li.rc-review-item',
-            c.iconTile(o.takeBack.action === 'mask' ? 'mask' : typeIcon(o.type), { tone: 'green', size: 36 }),
-            h('div',
-              h('p.rc-review-title', reviewLabel(o)),
-              h('p.rc-review-hint', reviewHint(o, a)))))),
-          h('p.rc-review-note', NC.icon('undo', { size: 16 }), 'You can undo this right after.'),
-        ],
-        footer: (sh) => [
-          c.button('Apply ' + NC.dom.plural(n, 'change'), { onClick: () => apply(sh, chosen) }),
-          c.button('Cancel', { variant: 'ghost', onClick: () => sh.close('button') }),
-        ],
-      });
-    }
-
-    function apply(sh, chosen) {
-      const result = R.applyTakeBack(r.id, chosen.map((o) => o.type));
-      sh.close('api');
+    function save() {
+      if (!dirty()) return;
+      const result = R.applyChanges(r.id, on);
       if (!result) {
         toast('That didn\'t work. Try again.', { tone: 'error' });
         return;
@@ -1107,13 +1110,13 @@
       NC.dom.haptic(15);
       const n = result.changes.length;
       leaveTo(back);
-      const t = receiptToast('Done. ' + NC.dom.plural(n, 'change') + ' applied.', {
+      const t = receiptToast('Saved. ' + NC.dom.plural(n, 'change') + ' applied.', {
         action: {
           label: 'Undo',
           onClick: () => {
             undoToast = null;
-            R.undoTakeBack(result);
-            receiptToast(a.name + ' has ' + (n === 1 ? 'it' : 'them') + ' again. Changes undone.', { tone: 'info' }, r.id, true);
+            R.undoChanges(result);
+            receiptToast('Changes undone. Your earlier choices are back.', { tone: 'info' }, r.id, true);
           },
         },
       }, r.id, true);
@@ -1125,14 +1128,13 @@
       className: 'rc-take',
       nav,
       body: [
-        c.title('What should ' + a.name + ' stop getting?', { size: 'lg', as: 'h2', className: 'rc-take-title' }),
-        h('p.lead.rc-take-lead', r.takeBackNote || 'Your ' + a.name + ' account keeps working.'),
-        h('div.rc-take-tools', tip, allBtn),
-        c.card(h('div.rc-tb-list', rows, stuckRows), { className: 'rc-tb-card' }),
+        c.title('What should ' + a.name + ' get?', { size: 'lg', as: 'h2', className: 'choose-title' }),
+        h('div.list.choose-list', items),
+        h('p.choose-note', 'Needed items keep ' + a.name + ' working. Optional ones are up to you. ' + (r.takeBackNote || '')),
+        stuckRows.length ? c.card(h('div.rc-tb-list', stuckRows), { className: 'rc-tb-card' }) : null,
         keptText ? h('p.rc-take-kept', keptText) : null,
       ],
-      // The same hint as Tri's delete screen, so a grayed out button never goes unexplained
-      footer: [need, applyBtn],
+      footer: [need, saveBtn],
     });
   }
 
@@ -1172,7 +1174,16 @@
     render: renderReceipt,
   });
   // No live redraw here, the ticks would reset under your thumb
-  NC.router.add('/receipts/:id/take-back', { tab: null, title: 'Take back access', render: renderTakeBack });
+  NC.router.add('/receipts/:id/change', { tab: null, title: (p) => 'Change what ' + app(p.id).name + ' gets', render: renderChange });
+  //old take back links go to the new screen
+  NC.router.add('/receipts/:id/take-back', {
+    tab: null,
+    title: 'Change what you share',
+    render(p) {
+      NC.router.go('/receipts/' + p.id + '/change', { replace: true, transition: 'none' });
+      return null;
+    },
+  });
 
   NC.hooks.add('home-cards', () => {
     if (!recs() || !NC.store || !NC.store.currentUser()) return null;

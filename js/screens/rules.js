@@ -702,8 +702,8 @@
       .concat(r.custom.map((rule) => customRow(rule, rule.id === highlight)));
     const body = [c.title('Your privacy rules')];
     if (!r.configured) {
-      body.push(h('p.lead.rl-lead', 'Rules let NeedCheck answer for you, so it only interrupts when something is off.'));
-      if (!r.tipDismissed) body.push(tipCard());
+      body.push(h('p.lead.rl-lead', 'Set your privacy preferences to automatically handle pop-ups'));
+      // Remove banner 
     }
     const parts = [statusCard(r), c.card(c.list(rows), { className: 'rl-list' })];
 
@@ -831,32 +831,24 @@
     });
 
     // no toast here, it would sit on top of the back and close buttons. the link itself says it worked
-    const picksLabel = h('span', 'Use our picks for this step');
+    // changed wording 
+    const picksLabel = h('span', 'Reset to recommended');
     const picksIcon = h('span.rl-picks-icon', NC.icon('sparkle', { size: 18 }));
     const said = h('p.sr-only', { 'aria-live': 'polite' });
     let picksTimer = null;
     const usePicks = () => {
       const rec = R.recommended();
       rows.forEach((x) => x.row.toggle.setOn(!!readPath(rec, T[x.key].path)));
-      picksLabel.textContent = 'Our picks are on';
+      picksLabel.textContent = 'Recommended settings restored';
       picksIcon.replaceChildren(NC.icon('check', { size: 18, stroke: 2.6 }));
-      said.textContent = 'Our picks are on for ' + step.label.toLowerCase() + '.';
+      said.textContent = 'Recommended settings restored for ' + step.label.toLowerCase() + '.';
       clearTimeout(picksTimer);
       picksTimer = setTimeout(() => {
-        picksLabel.textContent = 'Use our picks for this step';
+        picksLabel.textContent = 'Reset to recommended';
         picksIcon.replaceChildren(NC.icon('sparkle', { size: 18 }));
       }, 2500);
     };
 
-    const skip = () => {
-      const cur = readDraft();
-      if (cur) {
-        const f = R.fresh();
-        rows.forEach((x) => writePath(cur.values, T[x.key].path, readPath(f, T[x.key].path)));
-        writeDraft();
-      }
-      goNext();
-    };
 
     const goNext = () => {
       const cur = readDraft();
@@ -891,7 +883,7 @@
         h('button.link.rl-picks', { type: 'button', onClick: usePicks }, picksIcon, picksLabel),
         said,
         h('div.stack', cards, extra),
-        h('div.rl-skip', h('button.link', { type: 'button', onClick: skip }, 'Skip this step')),
+        //Remove banner for skip this step
       ],
       footer: c.button(step.next, { onClick: goNext }),
     });
