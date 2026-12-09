@@ -932,6 +932,7 @@
             h('p.rc-head-meta', headMeta(r, a))),
           historyButton(r)),
         h('div.rc-cards',
+          changesSummary(r.id),
           tracking ? trackerCard(r, a) : null,
           c.card([
             h('h3.label.rc-card-label', 'They have:'),
@@ -1144,8 +1145,12 @@ function changesSummary(id) {
       }
       draft = null;
       NC.dom.haptic(15);
-      const n = result.changes.length;
-      leaveTo(back);
+     const n = result.changes.length;
+      lastChanges = {
+      id: r.id,
+      changes: result.changes
+      };
+  leaveTo(back);
       const t = receiptToast('Saved. ' + NC.dom.plural(n, 'change') + ' applied.', {
         action: {
           label: 'Undo',
