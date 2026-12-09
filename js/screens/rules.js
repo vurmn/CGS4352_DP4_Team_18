@@ -45,25 +45,25 @@
   // every toggle in setup and on the detail pages. sub is the plain "what changes for you" line
   const T = {
     declineAds: {
-      path: ['cookies', 'declineAds'], icon: 'cookie', title: 'Decline ad cookies', ask: 'What are ad cookies?', term: 'adCookies',
+      path: ['cookies', 'declineAds'], icon: 'cookie', title: 'Block advertising cookies', ask: 'What are ad cookies?', term: 'adCookies',
       sub: 'Stops ads that follow you to other sites',
       text: "Ad cookies let ad companies follow you from site to site. That's why something you looked at once keeps showing up in your feed.",
       example: "You read a story on CNN. NeedCheck says no to its ad cookies, so CNN's ad partners never learn you were there.",
     },
     declineAnalytics: {
-      path: ['cookies', 'declineAnalytics'], icon: 'cookie', title: 'Decline analytics cookies', ask: 'What are analytics cookies?', term: 'analyticsCookies',
+      path: ['cookies', 'declineAnalytics'], icon: 'cookie', title: 'Block analytics cookies', ask: 'What are analytics cookies?', term: 'analyticsCookies',
       sub: "Sites can't count every page you visit",
       text: 'Analytics cookies tell a site how you use it: which pages you open, how long you stay and what you tap. Saying no never breaks the site.',
       example: "A shopping site works the same. It just doesn't get a report of everything you looked at.",
     },
     keepLogin: {
-      path: ['cookies', 'keepLogin'], icon: 'lock', title: 'Keep cookies that log you in', ask: 'What are login cookies?', term: 'loginCookies',
+      path: ['cookies', 'keepLogin'], icon: 'lock', title: 'Allow login cookies', ask: 'What are login cookies?', term: 'loginCookies',
       sub: 'So sites remember your login and cart',
       text: 'These cookies keep you logged in and remember your cart. Without them you would log in again on every visit, so most people keep them on.',
       example: 'You add shoes to your Adidas cart, close the tab, and they are still there tomorrow.',
     },
     flagSneaky: {
-      path: ['cookies', 'flagSneaky'], icon: 'info', title: 'Flag sneaky cookie banners', ask: 'What is a sneaky cookie banner?', term: 'sneakyBanners',
+      path: ['cookies', 'flagSneaky'], icon: 'info', title: 'Warn about misleading banners', ask: 'What is a sneaky cookie banner?', term: 'sneakyBanners',
       sub: 'Warns you when "Decline" is hidden',
       text: 'Some banners make "Accept" big and bright and hide "Decline" behind extra taps. NeedCheck points these out so you are not pushed into saying yes.',
       example: 'A site only shows "Accept all" and "Settings". NeedCheck tells you the decline button is two taps deep and answers it for you.',
@@ -123,7 +123,7 @@
     {
       n: 1, name: 'Cookies', label: 'Cookie banners', icon: 'cookie', next: 'Next: Contact info',
       question: 'How should we answer cookie banners?',
-      helper: 'Most sites ask the moment you arrive. Turn on what fits you.',
+      helper: 'We recommend blocking tracking cookies and allow login cookies',
       line: 'How to answer "Accept cookies?" pop-ups',
       groups: [['declineAds', 'declineAnalytics', 'keepLogin', 'flagSneaky']],
     },
@@ -310,8 +310,14 @@
     return draft;
   }
 
-  function ensureDraft() {
-    return readDraft() || startDraft(currentValues(), 'steps', 'direct');
+  function ensureDraft() { //fix for p17 problem 4, new users start with recommended rules
+    const r = R.get();
+
+    return readDraft() || startDraft(
+      r && r.configured ? currentValues() : R.recommended(), //returning users keep their existing
+      'steps',
+      'direct'
+    );
   }
 
   // dirty = different from what's saved right now. so an unsaved "use recommended" counts too
@@ -739,7 +745,8 @@
           draft.fromReview = false;
           writeDraft();
         } else {
-          startDraft(currentValues(), 'steps', 'intro');
+          //startDraft(currentValues(), 'steps', 'intro');
+          startDraft(R.recommended(), 'steps', 'intro'); //pre-select the recommended 
         }
         NC.router.go('/rules/setup/1');
       };
@@ -814,7 +821,7 @@
     };
     const cards = step.groups.map((keys, gi) => {
       const card = c.card(keys.map((key) => {
-        const row = toggleRow(key, !!readPath(v, T[key].path), (val) => set(key, val), { pick: isPick(key), prefix: 'step' });
+        const row = toggleRow(key, !!readPath(v, T[key].path), (val) => set(key, val), { pick: false, prefix: 'step' });
         rows.push({ key: key, row: row });
         return row;
       }), { className: 'rt-card' });
