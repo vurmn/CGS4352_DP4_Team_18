@@ -517,6 +517,104 @@
     });
   }
 
+  //list of everything the user can turn on or off
+  //includes take back items and items from the linked request
+  const OFF_STATUS = ['not_shared', 'declined', 'masked', 'off', 'unsubscribed'];
+
+  function linkedRequest(r) {
+    if (!r || !r.requestId || !NC.store || !NC.store.has || !NC.store.has('requests')) return null;
+    const reqs = NC.store.get('requests');
+    const list = reqs && Array.isArray(reqs.items) ? reqs.items : [];
+    return list.find((q) => q.id === r.requestId && q.decision) || null;
+  }
+
+  function offStatus(item) {
+    return item.takeBack ? (TAKE_BACK_STATUS[item.takeBack.action] || 'off') : 'not_shared';
+  }
+
+  function changeOptions(r) {
+    if (!r) return [];
+    const req = linkedRequest(r);
+    const asked = req && Array.isArray(req.asks) ? req.asks.map((a) => a.type) : [];
+    return r.items
+      .filter((i) => (i.takeBack || asked.indexOf(i.type) >= 0) && (i.status === 'shared' || OFF_STATUS.indexOf(i.status) >= 0))
+      .map((i) => ({ type: i.type, verdict: i.verdict, note: i.note, takeBack: i.takeBack || null, on: i.status === 'shared', fromRequest: asked.indexOf(i.type) >= 0 }));
+  }
+
+  function changesText(changes) {
+    const offs = changes.filter((ch) => ch.to !== 'shared');
+    const ons = changes.filter((ch) => ch.to === 'shared');
+    const parts = [];
+    if (offs.length) parts.push(takeBackText(offs));
+    if (ons.length) parts.push('Shared ' + NC.dom.listText(ons.map((ch) => lower(typeLabel(ch.type)))) + ' again');
+    return parts.join('. ');
+  }
+
+  //saves only the items that changed
+  function applyChanges(id, onMap) {
+    const r = get(id);
+    if (!r || !onMap) return null;
+    const app = NC.app ? NC.app(r.appId) : { name: r.appId };
+    const changes = changeOptions(r)
+      .filter((o) => typeof onMap[o.type] === 'boolean' && onMap[o.type] !== o.on)
+      .map((o) => {
+        const item = r.items.find((i) => i.type === o.type);
+        return { type: o.type, action: onMap[o.type] ? 'share' : (item.takeBack ? item.takeBack.action : 'revoke'), from: item.status, to: onMap[o.type] ? 'shared' : offStatus(item), fromRequest: o.fromRequest };
+      });
+    if (!changes.length) return null;
+    const entry = { id: historyId(), at: iso(day()), kind: 'take-back', text: changesText(changes), changes };
+    update(id, (rec) => {
+      changes.forEach((ch) => {
+        const item = rec.items.find((i) => i.type === ch.type);
+        if (!item) return;
+        item.status = ch.to;
+        //give it a take back option again
+        const tb = DEFAULT_TAKE_BACK[ch.type];
+        if (ch.to === 'shared' && !item.takeBack && item.verdict !== 'needed' && tb) {
+          item.takeBack = Object.assign(fillTakeBack(tb, app.name), { recommended: item.verdict === 'not_needed' });
+        }
+      });
+      rec.history.push(entry);
+    });
+    //update the request too so both screens match
+    const req = linkedRequest(r);
+    let requestBefore = null;
+    if (req && changes.some((ch) => ch.fromRequest)) {
+      requestBefore = JSON.parse(JSON.stringify(req.decision));
+      NC.store.update('requests', (s) => {
+        const q = s.items.find((x) => x.id === req.id);
+        if (!q || !q.decision) return;
+        let allowed = (q.decision.allowed || []).slice();
+        let declined = (q.decision.declined || []).slice();
+        changes.filter((ch) => ch.fromRequest).forEach((ch) => {
+          allowed = allowed.filter((t) => t !== ch.type);
+          declined = declined.filter((t) => t !== ch.type);
+          if (ch.to === 'shared') allowed.push(ch.type);
+          else declined.push(ch.type);
+        });
+        q.decision.allowed = allowed;
+        q.decision.declined = declined;
+        const needed = (q.asks || []).filter((a) => a.verdict === 'needed').map((a) => a.type);
+        const same = needed.length === allowed.length && needed.every((t) => allowed.indexOf(t) >= 0);
+        q.decision.mode = same ? 'needed' : 'custom';
+      });
+    }
+    return { id, historyId: entry.id, changes, requestId: requestBefore ? req.id : null, requestBefore };
+  }
+
+  //undo the change and the request update
+  function undoChanges(result) {
+    if (!result || !get(result.id)) return null;
+    const out = undoTakeBack(result);
+    if (result.requestId && result.requestBefore && NC.store && NC.store.has && NC.store.has('requests')) {
+      NC.store.update('requests', (s) => {
+        const q = s.items.find((x) => x.id === result.requestId);
+        if (q) q.decision = result.requestBefore;
+      });
+    }
+    return out;
+  }
+
   function decisionText(request, app, allowed, declined) {
     const mode = request.decision && request.decision.mode;
     const names = (list) => NC.dom.listText(list.map((t) => lower(typeLabel(t))));
@@ -685,6 +783,9 @@
     stuckItems,
     applyTakeBack,
     undoTakeBack,
+    changeOptions,
+    applyChanges,
+    undoChanges,
     activeDeletion,
     restoreStatus,
     holds,
