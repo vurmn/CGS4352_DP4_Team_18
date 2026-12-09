@@ -550,11 +550,12 @@
       slideAway(el, () => NC.router.back('/home'));
     };
     const head = h('div.check-head',
-      c.iconTile('shield', { tone: 'brand', size: 38 }),
-      h('div.check-head-text',
-        h('p.check-brand', 'NeedCheck'),
-        h('p.check-from', app.name + ' · ' + when(r.receivedDaysAgo))),
-      c.iconButton('x', { label: 'Close. Decide later', className: 'check-close', onClick: leave }));
+      c.iconButton('x', { 
+        label: 'Close. Decide later',
+        className: 'check-close',
+        onClick: leave
+      }));
+      
     // The rules tip goes right under the rows, so on small phones it peeks out above the buttons instead of hiding below them
     const content = [
   head,
